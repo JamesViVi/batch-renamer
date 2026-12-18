@@ -4,8 +4,7 @@
 
 A free, lightweight batch file renamer for photographers and visual workers. See how your images relate to each other before you name them.
 
-![Uploading 截圖 2026-12-18 19.15.51.png…]()
-
+![Batch Renamer screenshot](screenshot.png)
 
 ## Why
 
