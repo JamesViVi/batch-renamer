@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>批次改檔名</title>
+<style>
+:root{--bg:#fff;--side:#f2f2f4;--bar:#ececee;--card:#fff;--field:#fff;--thumb:#e4e4e8;--ink:#1d1d1f;--mute:#86868b;--line:#d8d8dc;--acc:#007aff;--accbg:rgba(0,122,255,.14);--bad:#d70015;--ok:#1a7f4b;--sz:150px;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#1e1e1e;--side:#28282a;--bar:#323234;--card:#2c2c2e;--field:#3a3a3c;--thumb:#3a3a3c;--ink:#f5f5f7;--mute:#98989d;--line:#444447;--acc:#0a84ff;--accbg:rgba(10,132,255,.25);--bad:#ff453a;--ok:#32d74b}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:1fr 340px;grid-template-rows:auto 1fr;overflow:hidden;user-select:none;-webkit-user-select:none}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{grid-column:1/3;display:flex;align-items:center;gap:2px;padding:8px 16px 8px 84px;background:var(--bar);border-bottom:1px solid var(--line);-webkit-app-region:drag}
+header>*{-webkit-app-region:no-drag}
+header .grp{display:flex;gap:2px}
+header .vr{width:1px;height:30px;background:var(--line);margin:0 8px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;border-radius:7px;padding:5px 10px 3px;min-width:58px;font-size:11px;color:var(--ink);cursor:default}
+.tb:hover{background:rgba(120,120,128,.16)}.tb:active{background:rgba(120,120,128,.28)}
+.tb:disabled{opacity:.35;pointer-events:none}
+.zoom{display:flex;align-items:center;gap:6px;color:var(--mute);margin-left:auto}
+.zoom .ic{width:14px;height:14px}.zoom input{width:110px}
+button{font:inherit}
+input,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:3px 7px;background:var(--field);color:var(--ink);min-width:0;user-select:text;-webkit-user-select:text}
+select{padding-right:4px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#left{overflow:auto;padding:16px;position:relative}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--sz),1fr));gap:12px}
+.card{background:var(--card);border-radius:8px;overflow:hidden;position:relative;box-shadow:0 0 0 1px var(--line)}
+.card.drag{opacity:.35}
+.card.sel{box-shadow:0 0 0 3px var(--acc)}
+.card.bad{box-shadow:0 0 0 2px var(--bad)}
+.card.bad.sel{box-shadow:0 0 0 3px var(--acc)}
+.card .im{aspect-ratio:1;background:var(--thumb) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.card .n{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.62);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;font-variant-numeric:tabular-nums}
+.card .t{padding:6px 8px;font-size:11.5px;word-break:break-all}
+.card .t b{display:block;font-weight:600}
+.card .t span{color:var(--mute)}
+.card.sel .t{background:var(--acc);color:#fff}.card.sel .t span{color:rgba(255,255,255,.75)}
+.card.bad:not(.sel) .t b{color:var(--bad)}
+.ind{position:absolute;background:var(--acc);border-radius:3px;pointer-events:none;display:none;z-index:5;box-shadow:0 0 0 2px var(--accbg)}
+.dragbadge{position:fixed;top:-100px;left:-100px;background:var(--acc);color:#fff;padding:4px 12px;border-radius:14px;font-weight:600}
+#empty{border:2px dashed var(--line);border-radius:14px;height:60%;display:grid;place-items:center;text-align:center;color:var(--mute);margin-top:4%;line-height:1.9}
+#empty .ic{width:44px;height:44px;stroke-width:1.2;margin-bottom:6px}
+body.over #left{outline:3px dashed var(--acc);outline-offset:-8px;background:var(--accbg)}
+aside{background:var(--side);border-left:1px solid var(--line);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
+aside section{position:relative}
+aside h2{font-size:11px;margin:0 0 6px 2px;color:var(--mute);font-weight:600;letter-spacing:.04em}
+#blocks{position:relative}
+.blk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border-radius:9px;padding:7px 9px;margin-bottom:6px;box-shadow:0 0 0 1px var(--line)}
+.blk.drag{opacity:.35}
+.blk .h{cursor:grab;color:var(--mute)}
+.blk .k{font-weight:600;display:flex;align-items:center;gap:5px;min-width:64px}.blk .k .ic{width:16px;height:16px;color:var(--acc)}
+.blk input[type=number]{width:60px}
+.blk input[type=text]{flex:1;min-width:90px}
+.blk .d{margin-left:auto;border:0;background:none;color:var(--mute);font-size:15px;padding:0 4px;cursor:default}
+.add{display:flex;flex-wrap:wrap;gap:6px}
+.add button{display:flex;align-items:center;gap:5px;border:0;background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:7px;padding:4px 10px;color:var(--ink);cursor:default}
+.add button:hover{box-shadow:0 0 0 1px var(--acc)}
+.add .ic{width:15px;height:15px;color:var(--acc)}
+.pv{background:var(--card);border-radius:9px;padding:10px;word-break:break-all;box-shadow:0 0 0 1px var(--line);user-select:text;-webkit-user-select:text}
+.pv small{color:var(--mute);display:block}
+.pv b{font-size:14px;color:var(--acc)}
+.seg{display:flex;background:rgba(120,120,128,.18);border-radius:8px;padding:2px}
+.seg label{flex:1}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:4px 6px;border-radius:6px;font-size:12px}
+.seg input:checked+span{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.2);font-weight:600}
+#run{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--acc);color:#fff;border-radius:9px;padding:10px;font-weight:600;font-size:14px;cursor:default}
+#run:disabled{opacity:.4}
+#msg{font-size:12px;min-height:18px;user-select:text;-webkit-user-select:text}
+#msg.err{color:var(--bad)}#msg.ok{color:var(--ok)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;z-index:9}
+#lb img{max-width:92vw;max-height:88vh}
+#cap{position:fixed;bottom:16px;left:0;right:0;text-align:center;color:#ddd;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="grp">
+    <button class="tb" id="pick"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>加入檔案</button>
+    <button class="tb" id="pickDir"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>加入資料夾</button>
+  </div><span class="vr"></span>
+  <div class="grp">
+    <button class="tb" id="sortName"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M4 12h6M4 17h3M17 5v14M14 16l3 3 3-3"/></svg>檔名排序</button>
+    <button class="tb" id="sortDate"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>日期排序</button>
+    <button class="tb" id="rev"><svg class="ic" viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>反轉順序</button>
+  </div><span class="vr"></span>
+  <div class="grp">
+    <button class="tb" id="del" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>移出選取</button>
+    <button class="tb" id="clear"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>清空</button>
+  </div>
+  <label class="zoom"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><input type="range" id="size" min="100" max="300" value="150"><svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></label>
+</header>
+
+<div id="left">
+  <div id="empty"><div><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div style="font-size:16px;color:var(--ink)">把資料夾或檔案拖到這裡</div><div>單擊選取（⌘／Shift 可多選）・拖曳調整順序<br>雙擊或空白鍵預覽・Delete 移出清單</div></div></div>
+  <div id="grid"></div>
+</div>
+
+<aside>
+  <section>
+    <h2>檔名結構</h2>
+    <div id="blocks"></div>
+    <div class="add">
+      <button data-add="orig"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>原檔名</button>
+      <button data-add="text"><svg class="ic" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+      <button data-add="date"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>日期</button>
+      <button data-add="seq"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg>序列</button>
+    </div>
+  </section>
+  <section>
+    <h2>副檔名</h2>
+    <select id="ext"><option value="keep">保持原樣</option><option value="lower">轉小寫（.jpg）</option><option value="upper">轉大寫（.JPG）</option></select>
+  </section>
+  <section>
+    <h2>第一張的結果預覽</h2>
+    <div class="pv" id="pv"><small>尚未加入檔案</small></div>
+  </section>
+  <section>
+    <h2>執行方式</h2>
+    <div class="seg"><label><input type="radio" name="mode" value="rename" checked><span>改原檔名</span></label><label><input type="radio" name="mode" value="copy"><span>複製到新資料夾</span></label></div>
+  </section>
+  <button id="run" disabled>批次轉檔<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <div id="msg"></div>
+</aside>
+<div id="lb"><img alt=""><div id="cap"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let files=[],blocks=[],uid=1;
+const DATE_FMT=[["YYYYMMDD","20261215"],["YYYY-MM-DD","2026-12-15"],["YYYY.MM.DD","2026.12.15"],["YYYY_MM_DD","2026_12_15"],["YYMMDD","261215"],["MMDD","1215"],["YYYYMMDD_HHmmss","20261215_143005"],["YYYY-MM-DD_HH-mm","2026-12-15_14-30"],["HHmmss","143005"],["custom","自訂…"]];
+const pad=(n,d=2)=>String(n).padStart(d,"0");
+function fmtDate(d,f){return f.replace(/YYYY|YY|MM|DD|HH|mm|ss/g,t=>({YYYY:d.getFullYear(),YY:pad(d.getFullYear()%100),MM:pad(d.getMonth()+1),DD:pad(d.getDate()),HH:pad(d.getHours()),mm:pad(d.getMinutes()),ss:pad(d.getSeconds())}[t]))}
+const clean=s=>String(s).replace(/[\/:\x00-\x1f]/g,"-");
+const splitName=n=>{const i=n.lastIndexOf(".");return i>0?[n.slice(0,i),n.slice(i)]:[n,""]};
+
+/* ---------- blocks ---------- */
+function newBlock(t){const b={id:uid++,type:t};
+  if(t==="orig")b.case="none";
+  if(t==="text")b.text="_";
+  if(t==="date"){b.src="exif";b.fmt="YYYYMMDD";b.custom="YYYY-MM-DD"}
+  if(t==="seq"){b.start=1;b.step=1;b.digits=3}
+  return b}
+blocks=[newBlock("date"),Object.assign(newBlock("text"),{text:"_"}),newBlock("seq")];
+const IC=p=>`<svg class="ic" viewBox="0 0 24 24">${p}</svg>`;
+const IC_B={orig:IC('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),text:IC('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),date:IC('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),seq:IC('<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>')};
+const LBL={orig:"原檔名",text:"文字",date:"日期",seq:"序列"};
+function renderBlocks(){
+  $("#blocks").innerHTML=blocks.map(b=>{
+    let p="";
+    if(b.type==="orig")p=`<select data-k="case" data-id="${b.id}"><option value="none">保持大小寫</option><option value="upper">全大寫</option><option value="lower">全小寫</option></select>`;
+    if(b.type==="text")p=`<input type="text" data-k="text" data-id="${b.id}" value="${b.text.replace(/"/g,"&quot;")}" placeholder="輸入文字">`;
+    if(b.type==="date")p=`<select data-k="src" data-id="${b.id}"><option value="exif">拍攝日期（無則用修改日）</option><option value="mtime">檔案修改日</option><option value="now">今天</option></select>
+      <select data-k="fmt" data-id="${b.id}">${DATE_FMT.map(([v,l])=>`<option value="${v}">${v==="custom"?l:v+"　"+l}</option>`).join("")}</select>
+      ${b.fmt==="custom"?`<input type="text" data-k="custom" data-id="${b.id}" value="${b.custom}" title="可用 YYYY YY MM DD HH mm ss">`:""}`;
+    if(b.type==="seq")p=`起 <input type="number" data-k="start" data-id="${b.id}" value="${b.start}"> 間隔 <input type="number" data-k="step" data-id="${b.id}" value="${b.step}">
+      <select data-k="digits" data-id="${b.id}">${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n} 位數（${pad(7,n)}）</option>`).join("")}</select>`;
+    return `<div class="blk" draggable="false" data-id="${b.id}"><span class="h">☰</span><span class="k">${IC_B[b.type]}${LBL[b.type]}</span>${p}<button class="d" data-del="${b.id}" title="移除">✕</button></div>`}).join("")||`<div class="pv"><small>尚無結構，請按下方按鈕新增</small></div>`;
+  blocks.forEach(b=>{
+    const set=(k,v)=>{const e=document.querySelector(`[data-k="${k}"][data-id="${b.id}"]`);if(e&&e.tagName==="SELECT")e.value=v};
+    set("case",b.case);set("src",b.src);set("fmt",b.fmt);set("digits",b.digits)});
+}
+$("#blocks").addEventListener("input",e=>{
+  const t=e.target,id=+t.dataset.id,k=t.dataset.k;if(!k)return;
+  const b=blocks.find(x=>x.id===id);b[k]=t.type==="number"?(+t.value||0):(["digits"].includes(k)?+t.value:t.value);
+  if(t.tagName==="SELECT"&&k==="fmt")renderBlocks();update()});
+$("#blocks").addEventListener("click",e=>{const d=e.target.dataset.del;if(d){blocks=blocks.filter(b=>b.id!==+d);renderBlocks();update()}});
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{blocks.push(newBlock(b.dataset.add));renderBlocks();update()});
+$("#ext").onchange=update;
+
+/* block drag-reorder */
+let dragBlk=null,dropB=null;
+$("#blocks").addEventListener("mousedown",e=>{const el=e.target.closest(".blk");if(el)el.draggable=!e.target.closest("input,select,button,option")});
+$("#blocks").addEventListener("mouseup",()=>document.querySelectorAll(".blk").forEach(b=>b.draggable=false));
+const secB=$("#blocks").parentElement,indB=Object.assign(document.createElement("div"),{className:"ind"});secB.appendChild(indB);
+$("#blocks").addEventListener("dragstart",e=>{const el=e.target.closest(".blk");if(!el)return;dragBlk=+el.dataset.id;el.classList.add("drag");e.dataTransfer.setData("text/plain","b")});
+$("#blocks").addEventListener("dragover",e=>{if(dragBlk==null)return;e.preventDefault();const el=e.target.closest(".blk");if(!el)return;
+  const r=el.getBoundingClientRect(),S=secB.getBoundingClientRect(),before=e.clientY<r.top+r.height/2;dropB={id:+el.dataset.id,before};
+  Object.assign(indB.style,{display:"block",left:(r.left-S.left)+"px",width:r.width+"px",height:"4px",top:((before?r.top-3:r.bottom+3)-S.top-2)+"px"})});
+$("#blocks").addEventListener("drop",e=>{if(dragBlk==null)return;e.preventDefault();
+  if(dropB&&dropB.id!==dragBlk){const m=blocks.find(b=>b.id===dragBlk);blocks=blocks.filter(b=>b!==m);const i=blocks.findIndex(b=>b.id===dropB.id);blocks.splice(dropB.before?i:i+1,0,m)}});
+$("#blocks").addEventListener("dragend",()=>{dragBlk=null;dropB=null;indB.style.display="none";renderBlocks();update()});
+
+/* ---------- naming ---------- */
+function newName(f,i){
+  const [base,ext0]=splitName(f.name);let s="";
+  for(const b of blocks){
+    if(b.type==="orig")s+=b.case==="upper"?base.toUpperCase():b.case==="lower"?base.toLowerCase():base;
+    else if(b.type==="text")s+=clean(b.text);
+    else if(b.type==="date"){const d=b.src==="now"?new Date():b.src==="exif"?(f.exif||new Date(f.mtime)):new Date(f.mtime);s+=clean(fmtDate(d,b.fmt==="custom"?b.custom:b.fmt))}
+    else if(b.type==="seq")s+=pad(b.start+i*b.step,b.digits)}
+  const m=$("#ext").value;
+  const ext=m==="lower"?ext0.toLowerCase():m==="upper"?ext0.toUpperCase():ext0;
+  return s.replace(/^\.+/,"")+ext}
+
+let badShown=false;
+const LS="batchRenamer.v1";
+function save(){try{localStorage.setItem(LS,JSON.stringify({blocks,ext:$("#ext").value,mode:document.querySelector("[name=mode]:checked").value}))}catch(_){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(LS));if(!o)return;if(Array.isArray(o.blocks)){blocks=o.blocks.filter(b=>LBL[b.type]);uid=Math.max(uid,...blocks.map(b=>b.id+1))}$("#ext").value=o.ext||"keep";const r=document.querySelector(`[name=mode][value="${o.mode}"]`);if(r)r.checked=true}catch(_){}}
+function update(){
+  files.forEach((f,i)=>f.next=newName(f,i));
+  const cnt={};files.forEach(f=>cnt[f.next]=(cnt[f.next]||0)+1);
+  files.forEach(f=>{f.bad=!f.next||/^\.?$/.test(f.next)||cnt[f.next]>1});
+  document.querySelectorAll(".card").forEach((c,i)=>{const f=files[i];if(!f)return;c.classList.toggle("bad",f.bad);c.querySelector(".n").textContent=i+1;c.querySelector(".t b").textContent=f.next||"（空白）";c.querySelector(".t span").textContent=f.name});
+  const f0=files[0];
+  $("#pv").innerHTML=f0?`<small>原檔名</small>${esc(f0.name)}<small style="margin-top:6px">新檔名</small><b>${esc(f0.next||"（空白）")}</b>`:"<small>尚未加入檔案</small>";
+  const bad=files.some(f=>f.bad);
+  $("#run").disabled=!files.length||bad;
+  if(bad){msg("有重複或空白的新檔名（紅框），請調整結構","err");badShown=true}else if(badShown){msg("");badShown=false}
+  save();
+  $("#empty").style.display=files.length?"none":"grid";
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function msg(t,c=""){const m=$("#msg");m.textContent=t;m.className=c}
+
+/* ---------- grid ---------- */
+let sel=new Set(),anchor=null,pvId=null;
+function paintSel(){document.querySelectorAll(".card").forEach(c=>c.classList.toggle("sel",sel.has(+c.dataset.id)));$("#del").disabled=!sel.size}
+function renderGrid(){
+  sel=new Set([...sel].filter(id=>files.some(f=>f.id===id)));
+  $("#grid").innerHTML=files.map(f=>`<div class="card${sel.has(f.id)?" sel":""}" draggable="true" data-id="${f.id}"><span class="n"></span><div class="im" style="${f.thumb?`background-image:url(${f.thumb})`:""}">${f.thumb?"":esc(splitName(f.name)[1]||"檔案")}</div><div class="t"><b></b><span></span></div></div>`).join("");
+  update();paintSel()}
+function deleteSel(){if(!sel.size)return;files=files.filter(f=>!sel.has(f.id));sel.clear();renderGrid();msg(`已移出清單，剩 ${files.length} 個檔案`)}
+$("#del").onclick=deleteSel;
+$("#left").addEventListener("click",e=>{
+  const c=e.target.closest(".card");
+  if(!c){if(!e.target.closest("#empty")){sel.clear();anchor=null;paintSel()}return}
+  const id=+c.dataset.id;
+  if(e.shiftKey&&anchor!=null){const a=files.findIndex(f=>f.id===anchor),b=files.findIndex(f=>f.id===id);sel=new Set(files.slice(Math.min(a,b),Math.max(a,b)+1).map(f=>f.id))}
+  else if(e.metaKey||e.ctrlKey){sel.has(id)?sel.delete(id):sel.add(id);anchor=id}
+  else{sel=new Set([id]);anchor=id}
+  paintSel()});
+$("#grid").addEventListener("dblclick",e=>{const c=e.target.closest(".card");if(c)openPv(+c.dataset.id)});
+async function openPv(id){const f=files.find(x=>x.id===id);if(!f)return;pvId=id;const u=await ipcRenderer.invoke("thumb",f.path,1800);if(pvId!==id||!u)return;$("#lb img").src=u;$("#cap").textContent=f.name;$("#lb").style.display="grid"}
+function closePv(){pvId=null;$("#lb").style.display="none"}
+$("#lb").onclick=closePv;
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b)b.blur()});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,select,textarea"))return;
+  const k=e.key,open=$("#lb").style.display==="grid";
+  const step=d=>{const i=files.findIndex(f=>f.id===(open?pvId:anchor)),n=i<0?files[0]:files[i+d];if(n){sel=new Set([n.id]);anchor=n.id;paintSel();if(open)openPv(n.id);else document.querySelector(`.card[data-id="${n.id}"]`)?.scrollIntoView({block:"nearest"})}};
+  if(open){if(k==="Escape"||k===" "){e.preventDefault();closePv()}else if(k==="ArrowRight"||k==="ArrowLeft"){e.preventDefault();step(k==="ArrowRight"?1:-1)}return}
+  if(k==="Delete"||k==="Backspace"){e.preventDefault();deleteSel()}
+  else if(k===" "){if(anchor!=null&&sel.size){e.preventDefault();openPv(anchor)}}
+  else if(k==="Escape"){sel.clear();paintSel()}
+  else if((e.metaKey||e.ctrlKey)&&k.toLowerCase()==="a"){e.preventDefault();sel=new Set(files.map(f=>f.id));paintSel()}
+  else if(k==="ArrowRight"||k==="ArrowLeft"){e.preventDefault();step(k==="ArrowRight"?1:-1)}});
+
+let dragIds=null,dropC=null;
+const indC=Object.assign(document.createElement("div"),{className:"ind"});$("#left").appendChild(indC);
+$("#grid").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;const id=+c.dataset.id;
+  if(!sel.has(id)){sel=new Set([id]);anchor=id;paintSel()}
+  dragIds=files.filter(f=>sel.has(f.id)).map(f=>f.id);
+  document.querySelectorAll(".card").forEach(x=>x.classList.toggle("drag",sel.has(+x.dataset.id)));
+  e.dataTransfer.setData("text/plain","c");
+  if(dragIds.length>1){const g=document.createElement("div");g.className="dragbadge";g.textContent=dragIds.length+" 個檔案";document.body.appendChild(g);e.dataTransfer.setDragImage(g,10,10);setTimeout(()=>g.remove())}});
+$("#grid").addEventListener("dragover",e=>{if(!dragIds)return;e.preventDefault();const c=e.target.closest(".card");if(!c)return;
+  const id=+c.dataset.id;if(dragIds.includes(id)){indC.style.display="none";dropC=null;return}
+  const r=c.getBoundingClientRect(),L=$("#left").getBoundingClientRect(),before=e.clientX<r.left+r.width/2;dropC={id,before};
+  Object.assign(indC.style,{display:"block",width:"4px",height:r.height+"px",left:((before?r.left-6:r.right+6)-L.left+$("#left").scrollLeft-2)+"px",top:(r.top-L.top+$("#left").scrollTop)+"px"})});
+$("#grid").addEventListener("drop",e=>{if(!dragIds)return;e.preventDefault();
+  if(dropC){const moving=files.filter(f=>dragIds.includes(f.id)),rest=files.filter(f=>!dragIds.includes(f.id)),i=rest.findIndex(f=>f.id===dropC.id);rest.splice(dropC.before?i:i+1,0,...moving);files=rest}});
+$("#grid").addEventListener("dragend",()=>{dragIds=null;dropC=null;indC.style.display="none";renderGrid()});
+$("#size").oninput=e=>document.documentElement.style.setProperty("--sz",e.target.value+"px");
+
+/* toolbar */
+$("#sortName").onclick=()=>{files.sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant",{numeric:true}));renderGrid()};
+$("#sortDate").onclick=()=>{files.sort((a,b)=>(a.exif||a.mtime)-(b.exif||b.mtime));renderGrid()};
+$("#rev").onclick=()=>{files.reverse();renderGrid()};
+$("#clear").onclick=()=>{files=[];renderGrid();msg("")};
+
+/* ---------- adding files ---------- */
+function exifDate(buf){try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;let o=2;
+  while(o<v.byteLength-4){const m=v.getUint16(o),len=v.getUint16(o+2);
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10,le=v.getUint16(t)===0x4949,g16=p=>v.getUint16(p,le),g32=p=>v.getUint32(p,le);
+      const find=(ifd,tag)=>{const n=g16(ifd);for(let k=0;k<n;k++){const e=ifd+2+k*12;if(g16(e)===tag)return e}return null};
+      const ex=find(t+g32(t+4),0x8769);if(!ex)return null;const ei=t+g32(ex+8);
+      const e=find(ei,0x9003)||find(ei,0x9004);if(!e)return null;const off=t+g32(e+8);let s="";
+      for(let k=0;k<19;k++)s+=String.fromCharCode(v.getUint8(off+k));
+      const x=s.match(/(\d+):(\d+):(\d+) (\d+):(\d+):(\d+)/);return x?new Date(+x[1],x[2]-1,+x[3],+x[4],+x[5],+x[6]):null}
+    if((m&0xFF00)!==0xFF00)break;o+=2+len}}catch(_){}return null}
+
+const {ipcRenderer,webUtils}=require("electron"),fs=require("fs"),path=require("path");
+const queue=[];let active=0;
+function enqueue(f){queue.push(f);pump()}
+function pump(){while(active<3&&queue.length){const f=queue.shift();active++;makeThumb(f).finally(()=>{active--;pump()})}}
+async function makeThumb(f){
+  try{
+    if(/\.jpe?g$/i.test(f.name)){const fd=fs.openSync(f.path,"r"),b=Buffer.alloc(262144),n=fs.readSync(fd,b,0,262144,0);fs.closeSync(fd);f.exif=exifDate(b.buffer.slice(0,n))}
+    f.thumb=await ipcRenderer.invoke("thumb",f.path,360)
+  }catch(_){}
+  const el=document.querySelector(`.card[data-id="${f.id}"] .im`);
+  if(el&&f.thumb){el.style.backgroundImage=`url(${f.thumb})`;el.textContent=""}
+  update()}
+function addPaths(ps){
+  const have=new Set(files.map(f=>f.path)),added=[];
+  const add=(p,top)=>{try{const st=fs.statSync(p),name=path.basename(p);if(name.startsWith("."))return;
+    if(st.isDirectory()){if(top)fs.readdirSync(p).forEach(x=>add(path.join(p,x),false))}
+    else if(st.isFile()&&!have.has(p)){have.add(p);added.push({id:uid++,path:p,name,mtime:st.mtimeMs,exif:null,thumb:null})}}catch(_){}};
+  ps.forEach(p=>add(p,true));
+  added.sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant",{numeric:true}));
+  files.push(...added);added.forEach(enqueue);renderGrid();msg(`已加入 ${added.length} 個檔案`)}
+$("#pick").onclick=async()=>addPaths(await ipcRenderer.invoke("pick","files"));
+$("#pickDir").onclick=async()=>addPaths(await ipcRenderer.invoke("pick","dir"));
+["dragenter","dragover"].forEach(t=>document.addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();document.body.classList.add("over")}}));
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("over")});
+document.addEventListener("drop",e=>{
+  document.body.classList.remove("over");
+  if(!e.dataTransfer||![...e.dataTransfer.types].includes("Files"))return;
+  e.preventDefault();addPaths([...e.dataTransfer.files].map(f=>webUtils.getPathForFile(f)))});
+
+$("#run").onclick=async()=>{
+  const mode=document.querySelector("[name=mode]:checked").value;
+  $("#run").disabled=true;
+  try{
+    if(mode==="copy"){
+      const [out]=await ipcRenderer.invoke("pick","dir");if(!out){msg("已取消");update();return}
+      const clash=files.filter(f=>fs.existsSync(path.join(out,f.next)));
+      if(clash.length)throw new Error("目標資料夾已有同名檔案："+clash.slice(0,3).map(f=>f.next).join("、"));
+      files.forEach(f=>fs.copyFileSync(f.path,path.join(out,f.next)));
+      msg(`完成：已複製並命名 ${files.length} 個檔案`,"ok");
+    }else{
+      const jobs=files.filter(f=>f.name!==f.next).map(f=>({f,dir:path.dirname(f.path)}));
+      const key=(d,n)=>path.join(d,n).toLowerCase(),olds=new Set(jobs.map(j=>key(j.dir,j.f.name)));
+      for(const j of jobs){
+        if(!fs.existsSync(j.f.path))throw new Error("找不到檔案："+j.f.name);
+        if(!olds.has(key(j.dir,j.f.next))&&fs.existsSync(path.join(j.dir,j.f.next)))throw new Error("已有同名檔案："+j.f.next)}
+      const tmp=jobs.some(j=>olds.has(key(j.dir,j.f.next))),stamp=".__tmp"+Date.now()+"_";
+      if(tmp)jobs.forEach(j=>fs.renameSync(j.f.path,path.join(j.dir,stamp+j.f.id)));
+      jobs.forEach(j=>{const t=path.join(j.dir,j.f.next);fs.renameSync(tmp?path.join(j.dir,stamp+j.f.id):j.f.path,t);j.f.name=j.f.next;j.f.path=t});
+      renderGrid();msg(`完成：已重新命名 ${jobs.length} 個檔案`,"ok");
+    }
+  }catch(e){msg("失敗："+e.message,"err")}
+  const keep=$("#msg").textContent,cls=$("#msg").className;update();if(!badShown)msg(keep,cls)};
+
+load();document.querySelectorAll("[name=mode]").forEach(r=>r.onchange=save);
+renderBlocks();renderGrid();
+</script>
+</body>
+</html>
