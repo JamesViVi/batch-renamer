@@ -1,25 +1,70 @@
-# 批次改檔名 Batch Renamer（macOS）
+# Batch Renamer for macOS
 
-拖入檔案或資料夾，預覽縮圖、拖曳調整順序，用積木組出檔名結構（原檔名／文字／日期／序列），一鍵批次改名。
+**English** | [繁體中文](README.zh-TW.md)
 
-## 功能
-- 縮圖預覽（RAW、HEIC 也可，使用 macOS 預覽引擎），點縮圖看大圖
-- 拖曳調整順序；依檔名／日期排序、反轉
-- 檔名結構：原檔名（大小寫）、文字、日期（拍攝日期 EXIF／修改日／今天，多種格式或自訂）、序列（起始、間隔、1–6 位數）
-- 副檔名大小寫；第一張結果預覽；重複檔名即時標紅
-- 直接改原檔名，或複製到新資料夾；設定自動記住
+A free, lightweight batch file renamer for photographers and visual workers. See how your images relate to each other before you name them.
 
-## 下載與安裝
-到 [Releases](../../releases) 下載：Apple 晶片（M1 以上）選 `BatchRenamer-arm64.zip`，Intel 選 `BatchRenamer-x64.zip`。
-解壓後拖進「應用程式」。首次開啟請對 App 按右鍵 → 打開；若仍被擋，到「系統設定 → 隱私權與安全性」按「仍要打開」。
-（本 App 未經 Apple 公證，所以有此步驟。）
+（在這裡放截圖 / put screenshot here）
 
-## 自行建置
+## Why
+
+Most renamers show only a list of filenames. When you're sequencing photos, you need to see the images. This app puts thumbnails first, so you can order your files by what they look like, then name them.
+
+## Features
+
+- Thumbnail preview; double-click or press Space for a large preview (RAW and HEIC supported where macOS can render them)
+- Drag to reorder; multi-select with ⌘ / Shift and drag the group together
+- Block-based filename builder: original name, custom text, date, sequence number
+  - Date from EXIF capture time, file modified date, or today; many formats or custom
+  - Sequence with start, step, and 1–6 digits
+- Live preview of the first result; duplicate names are flagged in red
+- Rename in place, or copy to a new folder
+- Your filename structure is remembered between launches
+
+## Download
+
+Get the latest version from [Releases](../../releases):
+
+- Apple silicon (M1 or later): `BatchRenamer-arm64.zip`
+- Intel: `BatchRenamer-x64.zip`
+
+Unzip and drag the app into Applications.
+
+### First launch
+
+The app is not notarized by Apple, so macOS will block it the first time.
+
+- Try right-click → Open.
+- If it is still blocked, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+
+You only need to do this once.
+
+## Shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Select | Click |
+| Add / remove from selection | ⌘ + Click |
+| Select a range | Shift + Click |
+| Select all | ⌘ A |
+| Preview | Double-click or Space |
+| Previous / next | ← / → |
+| Remove from list | Delete |
+
+"Remove from list" only removes files from the app's list. It never deletes files on your disk.
+
+## Important
+
+Renaming cannot be undone. Try it on a copy of your files first.
+
+## Build from source
+
 ```bash
 npm install
-npm start        # 開發執行
-npm run build    # 打包 macOS App 到 dist/
+npm start        # run in development
+npm run build    # package the macOS app into dist/
 ```
 
-## 授權
+## License
+
 MIT
