@@ -5,6 +5,7 @@
 A free, lightweight batch file renamer for photographers and visual workers. See how your images relate to each other before you name them.
 
 ![Batch Renamer screenshot](screenshot.png)
+*The interface is currently in Traditional Chinese. English UI may be added if there is demand.*
 
 ## Why
 
